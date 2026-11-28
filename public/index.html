@@ -1565,11 +1565,19 @@ async function removeLogEntry(index){
 // pra não misturar com o que já estava registrado. Pede confirmação porque
 // não tem desfazer (só o backup baixado antes, se houver).
 async function clearLog(){
+  const statusEl = document.getElementById('backupStatus');
+  if(batchRunning){
+    statusEl.style.color = 'var(--led-red)';
+    statusEl.textContent = 'Espere o processamento da lista terminar antes de limpar o log.';
+    return;
+  }
   const entries = await loadLog();
   if(!entries.length) return;
   if(!confirm(`Remover todos os ${entries.length} registro(s) do log? Baixe um backup antes se quiser guardá-los.`)) return;
   await saveLog([]);
   renderLog([]);
+  statusEl.style.color = 'var(--led-green)';
+  statusEl.textContent = 'Log limpo.';
 }
 
 (async function init(){
